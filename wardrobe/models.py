@@ -93,11 +93,16 @@ class UserOccasion(models.Model):
 
 class IdealLook(models.Model):
     """Модель идеального образа."""
-    title = models.CharField('Название', max_length=100, default='')
-    occasion = models.CharField('Повод', max_length=30, default='')
+    title = models.CharField('Название', max_length=100)
+    occasion = models.CharField('Повод', max_length=50, blank=True, null=True)
     image = models.ImageField('Картинка', upload_to='ideal_looks/', blank=True, null=True)
     image_url = models.URLField('Ссылка на картинку', blank=True, null=True)
     description = models.TextField('Описание', blank=True, null=True)
+
+    @property
+    def src(self):
+        """Адрес картинки: загруженный файл, иначе ссылка."""
+        return self.image.url if self.image else (self.image_url or '')
 
     def __str__(self):
         return self.title
