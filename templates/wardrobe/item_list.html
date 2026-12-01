@@ -53,7 +53,7 @@
                     </span>
                 </p>
                 <p class="card-text mb-1"><strong>Сезон:</strong> {{ item.season }}</p>
-                <p class="card-text mb-1"><strong>Стиль:</strong> {{ item.get_style_display }}</p>
+                <p class="card-text mb-1"><strong>Стиль:</strong> {{ item.style_label }}</p>
             </div>
             <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between">
                 <a href="{% url 'wardrobe:item_edit' item.pk %}" class="btn btn-sm btn-outline-dark">Изменить</a>
