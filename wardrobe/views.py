@@ -22,6 +22,7 @@ def wardrobe_list(request):
         items = items.filter(category=category)
     items = list(items)
     for item in items:
+        # Переводим английский стиль (work) в русский (Деловая встреча)
         item.style_label = OCCASIONS.get(item.style, item.style)
     context = {
         'items': items,
@@ -77,14 +78,16 @@ def stylist(request):
     if request.method == 'POST':
         occasion = request.POST.get('occasion')
         
-        # Проверяем повод
+        # Проверяем повод (стандартный или свой)
         if occasion in OCCASIONS:
             occasion_display = OCCASIONS[occasion]
+            occasion_key = occasion
         elif occasion and occasion.startswith('custom_'):
             custom_id = occasion.split('_')[1]
             custom_occ = UserOccasion.objects.filter(id=custom_id, user=request.user).first()
             if custom_occ:
                 occasion_display = custom_occ.name
+                occasion_key = custom_occ.name
             else:
                 messages.error(request, 'Выбери повод из списка.')
                 return redirect('wardrobe:stylist')
@@ -92,8 +95,7 @@ def stylist(request):
             messages.error(request, 'Выбери повод из списка.')
             return redirect('wardrobe:stylist')
 
-        # Вещи сравниваются с кодом повода (walk, work...), для своих поводов берём название
-        occasion_key = occasion if occasion in OCCASIONS else occasion_display
+        # Подбор образа
         selected, percentage, explanation = pick_outfit(request.user, occasion_key, entry)
         if not selected:
             messages.warning(
@@ -105,11 +107,11 @@ def stylist(request):
                 'entry': entry,
                 'occasions': OCCASION_CHOICES,
                 'user_occasions': user_occasions,
-                'ideals': pick_ideal_looks(occasion) if occasion in OCCASIONS else [],
+                'ideals': pick_ideal_looks(occasion_key) if occasion in OCCASIONS else [],
                 'ideal_occasion': occasion_display,
             })
 
-       
+        # Сохраняем черновик образа
         Look.objects.filter(user=request.user, is_saved=False).delete()
         look = Look.objects.create(
             user=request.user,
@@ -130,7 +132,7 @@ def stylist(request):
             'percentage': percentage,
             'occasion': occasion_display,
             'entry': entry,
-            'ideals': pick_ideal_looks(occasion) if occasion in OCCASIONS else [],
+            'ideals': pick_ideal_looks(occasion_key) if occasion in OCCASIONS else [],
         })
 
     return render(request, 'wardrobe/stylist.html', {
@@ -176,9 +178,26 @@ def look_delete(request, pk):
 
 @login_required
 def add_occasion(request):
+    """Добавление нового повода с защитой от дублей."""
     if request.method == 'POST':
         name = request.POST.get('occasion_name')
         if name:
-            UserOccasion.objects.create(user=request.user, name=name)
-            messages.success(request, f'Повод "{name}" добавлен.')
+            occasion, created = UserOccasion.objects.get_or_create(
+                user=request.user, 
+                name=name
+            )
+            if created:
+                messages.success(request, f'Повод "{name}" добавлен.')
+            else:
+                messages.info(request, f'Повод "{name}" уже есть в списке.')
+    return redirect('wardrobe:stylist')
+
+
+@login_required
+@require_POST
+def delete_occasion(request, pk):
+    """Удаление пользовательского повода."""
+    occasion = get_object_or_404(UserOccasion, pk=pk, user=request.user)
+    occasion.delete()
+    messages.success(request, 'Повод удален.')
     return redirect('wardrobe:stylist')

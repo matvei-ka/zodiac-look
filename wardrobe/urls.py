@@ -13,4 +13,6 @@ urlpatterns = [
     path('looks/<int:pk>/save/', views.look_save, name='look_save'),
     path('looks/<int:pk>/delete/', views.look_delete, name='look_delete'),
     path('add-occasion/', views.add_occasion, name='add_occasion'),
-]
+    # НОВЫЙ ПУТЬ ДЛЯ УДАЛЕНИЯ ПОВОДА:
+    path('delete-occasion/<int:pk>/', views.delete_occasion, name='delete_occasion'),
+] 

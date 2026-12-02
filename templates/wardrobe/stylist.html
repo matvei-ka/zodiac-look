@@ -25,6 +25,25 @@
         </form>
     </div>
 
+    <!-- УПРАВЛЕНИЕ МОИМИ ПОВОДАМИ (крестики для удаления) -->
+    {% if user_occasions %}
+    <div class="mb-4 p-3 bg-light rounded border">
+        <h6 class="mb-2">Управление моими поводами:</h6>
+        <div class="d-flex flex-wrap gap-2">
+            {% for occ in user_occasions %}
+            <div class="badge bg-white text-dark border p-2 d-flex align-items-center" style="font-size: 0.95rem;">
+                {{ occ.name }}
+                <!-- Кнопка удаления -->
+                <form method="post" action="{% url 'wardrobe:delete_occasion' occ.id %}" class="ms-2 d-inline" onsubmit="return confirm('Удалить этот повод?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-close" style="font-size: 0.6rem;" aria-label="Удалить"></button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Основная форма подбора образа -->
     <form method="post" class="d-flex align-items-center flex-wrap gap-2">
         {% csrf_token %}
@@ -51,6 +70,7 @@
     </form>
 </div>
 
+<!-- БЛОК ИДЕАЛЬНЫХ ОБРАЗОВ (от напарника) -->
 {% if ideals %}
 <h5 class="mt-5 mb-1">Идеальные образы для вдохновения</h5>
 <p class="text-muted mb-3">Примеры для повода «{{ ideal_occasion }}»</p>
