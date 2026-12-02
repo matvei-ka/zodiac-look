@@ -18,20 +18,15 @@ def wardrobe_list(request):
     """Список вещей пользователя с фильтрами по категории и сезону."""
     items = WardrobeItem.objects.filter(user=request.user).select_related('color')
     category = request.GET.get('category', '')
-    season = request.GET.get('season', '')
     if category:
         items = items.filter(category=category)
-    if season:
-        items = items.filter(season=season)
     items = list(items)
     for item in items:
         item.style_label = OCCASIONS.get(item.style, item.style)
     context = {
         'items': items,
         'category_choices': CATEGORY_CHOICES,
-        'season_choices': SEASON_CHOICES,
         'selected_category': category,
-        'selected_season': season,
     }
     return render(request, 'wardrobe/item_list.html', context)
 

@@ -1,8 +1,7 @@
 from django.conf import settings
 from django.db import models
-
+from .constants import CATEGORY_CHOICES, OCCASION_CHOICES
 from core.constants import MOOD_CHOICES
-
 
 class WardrobeItem(models.Model):
     """Вещь из гардероба пользователя."""
@@ -10,12 +9,11 @@ class WardrobeItem(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='wardrobe_items'
     )
     name = models.CharField('Название', max_length=100)
-    # ДОБАВЛЕНО ПОЛЕ ДЛЯ КАРТИНКИ:
-    image = models.ImageField('Картинка', upload_to='wardrobe/')
-    category = models.CharField('Категория', max_length=20)
+    image = models.ImageField('Картинка', upload_to='wardrobe/', blank=True, null=True)
+    category = models.CharField('Категория', max_length=20, choices=CATEGORY_CHOICES)
     color = models.ForeignKey('forecasts.Color', on_delete=models.PROTECT)
-    season = models.CharField('Сезон', max_length=20)
-    style = models.CharField('Стиль', max_length=20)
+    
+    style = models.CharField('Стиль', max_length=20, choices=OCCASION_CHOICES)
 
     class Meta:
         db_table = 'wardrobe_items'
