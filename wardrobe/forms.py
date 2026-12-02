@@ -1,5 +1,5 @@
 from django import forms
-
+from .constants import CATEGORY_CHOICES, OCCASION_CHOICES
 from .models import WardrobeItem
 
 CATEGORY_CHOICES = [
@@ -28,12 +28,11 @@ OCCASION_CHOICES = [
 
 class ItemForm(forms.ModelForm):
     category = forms.ChoiceField(label='Категория', choices=CATEGORY_CHOICES)
-    season = forms.ChoiceField(label='Сезон', choices=SEASON_CHOICES)
     style = forms.ChoiceField(label='Стиль (повод)', choices=OCCASION_CHOICES)
 
     class Meta:
         model = WardrobeItem
-        fields = ('name', 'image', 'category', 'color', 'season', 'style')
+        fields = ('name', 'image', 'category', 'color', 'style')
         labels = {'name': 'Название', 'color': 'Цвет'}
 
     def __init__(self, *args, **kwargs):
@@ -51,14 +50,8 @@ class ItemForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        
         if not cleaned_data.get('category'):
             raise forms.ValidationError("Выберите категорию одежды.")
         if not cleaned_data.get('season'):
             raise forms.ValidationError("Выберите сезон.")
-            
-        # Новая проверка на наличие картинки:
-        if not cleaned_data.get('image'):
-            raise forms.ValidationError("Пожалуйста, прикрепите изображение вещи.")
-            
         return cleaned_data

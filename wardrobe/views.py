@@ -18,20 +18,15 @@ def wardrobe_list(request):
     """Список вещей пользователя с фильтрами по категории и сезону."""
     items = WardrobeItem.objects.filter(user=request.user).select_related('color')
     category = request.GET.get('category', '')
-    season = request.GET.get('season', '')
     if category:
         items = items.filter(category=category)
-    if season:
-        items = items.filter(season=season)
     items = list(items)
     for item in items:
         item.style_label = OCCASIONS.get(item.style, item.style)
     context = {
         'items': items,
         'category_choices': CATEGORY_CHOICES,
-        'season_choices': SEASON_CHOICES,
         'selected_category': category,
-        'selected_season': season,
     }
     return render(request, 'wardrobe/item_list.html', context)
 
@@ -97,11 +92,22 @@ def stylist(request):
             messages.error(request, 'Выбери повод из списка.')
             return redirect('wardrobe:stylist')
 
-        # Подбор образа (передаем само название, а не ключ, для сервиса)
-        selected, percentage, explanation = pick_outfit(request.user, occasion_display, entry)
+        # Вещи сравниваются с кодом повода (walk, work...), для своих поводов берём название
+        occasion_key = occasion if occasion in OCCASIONS else occasion_display
+        selected, percentage, explanation = pick_outfit(request.user, occasion_key, entry)
         if not selected:
-            messages.warning(request, 'Ничего не подходит в таком случае. Рекомендуем добавить больше вещей в гардероб.')
-            return redirect('wardrobe:wardrobe_list')
+            messages.warning(
+                request,
+                'В гардеробе не нашлось подходящих вещей. Добавьте больше вещей, '
+                'а пока посмотрите идеальные образы для вдохновения.',
+            )
+            return render(request, 'wardrobe/stylist.html', {
+                'entry': entry,
+                'occasions': OCCASION_CHOICES,
+                'user_occasions': user_occasions,
+                'ideals': pick_ideal_looks(occasion) if occasion in OCCASIONS else [],
+                'ideal_occasion': occasion_display,
+            })
 
        
         Look.objects.filter(user=request.user, is_saved=False).delete()
@@ -124,7 +130,7 @@ def stylist(request):
             'percentage': percentage,
             'occasion': occasion_display,
             'entry': entry,
-            'ideals': pick_ideal_looks(occasion_display),
+            'ideals': pick_ideal_looks(occasion) if occasion in OCCASIONS else [],
         })
 
     return render(request, 'wardrobe/stylist.html', {

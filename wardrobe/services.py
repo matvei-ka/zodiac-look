@@ -40,7 +40,7 @@ def pick_outfit(user, occasion, mood_entry):
                 break
 
     total_score = sum([entry['score'] for entry in selected])
-    max_possible = len(categories) * 85
+    max_possible = len(selected) * 85 if selected else 1
     percentage = int((total_score / max_possible) * 100) if max_possible > 0 else 0
 
     explanation = []
