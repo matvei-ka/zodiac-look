@@ -52,6 +52,4 @@ class ItemForm(forms.ModelForm):
         cleaned_data = super().clean()
         if not cleaned_data.get('category'):
             raise forms.ValidationError("Выберите категорию одежды.")
-        if not cleaned_data.get('season'):
-            raise forms.ValidationError("Выберите сезон.")
         return cleaned_data

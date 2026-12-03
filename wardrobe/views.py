@@ -35,6 +35,7 @@ def wardrobe_list(request):
 @login_required
 def item_add(request):
     form = ItemForm(request.POST or None, request.FILES or None)
+    print("ОШИБКИ ФОРМЫ:", form.errors)
     if request.method == 'POST' and form.is_valid():
         item = form.save(commit=False)
         item.user = request.user
