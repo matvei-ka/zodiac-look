@@ -23,6 +23,6 @@ class RegisterForm(UserCreationForm):
         password = self.cleaned_data.get('password2')
         if not password:
             raise forms.ValidationError("Пароль не может быть пустым.")
-        if len(password) < 5:
-            raise forms.ValidationError("Пароль должен быть не менее 5 символов.")
+        if len(password) < 8:
+            raise forms.ValidationError("Пароль должен быть не менее 8 символов.")
         return password
