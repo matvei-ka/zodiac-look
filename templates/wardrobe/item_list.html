@@ -18,14 +18,6 @@
         </select>
     </div>
     <div class="col-md-4">
-        <select name="season" class="form-select">
-            <option value="">Все сезоны</option>
-            {% for value, label in season_choices %}
-            <option value="{{ value }}" {% if selected_season == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="col-md-4">
         <button type="submit" class="btn btn-outline-dark">Применить</button>
         <a href="{% url 'wardrobe:wardrobe_list' %}" class="btn btn-link">Сбросить</a>
     </div>
@@ -52,7 +44,6 @@
                         {{ item.color.name }}
                     </span>
                 </p>
-                <p class="card-text mb-1"><strong>Сезон:</strong> {{ item.get_season_display }}</p>
                 <p class="card-text"><strong>Стиль:</strong> {{ item.style_label }}</p>
             </div>
             <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between">
